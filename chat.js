@@ -142,6 +142,15 @@
 
   function excerpt(result) {
     const {d,terms,applicable=[]}=result;
+    if(d.section.startsWith("3.4 ") && d.text.includes("menschliches OK zwingend:")) {
+      const rows=d.lines.filter(l=>l.includes(" — selbstständig:"));
+      const yes=[],no=[];
+      for(const row of rows) {
+        const [action,rest]=row.split(" — selbstständig:");
+        (rest.trim().startsWith("Ja")?yes:no).push(action);
+      }
+      return "Jarvis darf selbstständig:\n"+yes.map(x=>"• "+x).join("\n")+"\n\nImmer mit deinem ausdrücklichen OK:\n"+no.map(x=>"• "+x).join("\n");
+    }
     const ranked=d.lines.map((line,i)=>{
       let score=scoreWords(tokens(line),terms);
       for(const a of applicable)if(a.line&&a.line.test(line))score+=30;
